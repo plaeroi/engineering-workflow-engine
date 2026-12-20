@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: uv sync --dev --python ${{ matrix.python-version }}
+      - name: Ruff lint
+        run: uv run --python ${{ matrix.python-version }} ruff check .
+      - name: Ruff format check
+        run: uv run --python ${{ matrix.python-version }} ruff format --check .
+      - name: Mypy static type check
+        run: uv run --python ${{ matrix.python-version }} mypy src
+      - name: Run pytest
+        run: uv run --python ${{ matrix.python-version }} pytest -q
+      - run: uv build
+        if: matrix.python-version == '3.13' && runner.os == 'Linux'
+
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high

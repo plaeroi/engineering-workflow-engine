@@ -1,0 +1,20 @@
+{
+  "ewe_version": "0.2.0",
+  "total_operations": 131,
+  "operations_by_category": {
+    "scientific_computation": 54,
+    "input": 3,
+    "dataset_processing": 9,
+    "mathematics": 41,
+    "validation": 7,
+    "engineering_analysis": 13,
+    "visualization_preparation": 4
+  },
+  "performance_seconds": {
+    "cold_import_subprocess": 0.699741,
+    "workflow_planning_isa": 0.000471,
+    "first_scientific_op_isa": 0.171791,
+    "array_10k_stats_summary": 0.208932,
+    "matrix_50x50_linear_solve": 0.014022
+  }
+}

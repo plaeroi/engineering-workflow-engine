@@ -1,0 +1,17 @@
+{
+  "ewe_version": "0.4.0",
+  "environment": {
+    "python": "3.14.3",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "timings_seconds": {
+    "workspace_init": 0.033508,
+    "artifact_write_1mib": 0.008483,
+    "artifact_read_1mib": 0.003278,
+    "persisted_run_cold": 0.171056,
+    "persisted_run_warm_cache": 0.017985,
+    "provenance_lineage_query": 0.000781,
+    "run_history_query": 0.000186
+  }
+}

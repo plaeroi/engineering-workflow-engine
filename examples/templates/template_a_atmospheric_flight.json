@@ -1,0 +1,80 @@
+{
+  "workflow_id": "template_a_atmospheric_flight",
+  "name": "Template A - Atmospheric Flight Analysis",
+  "description": "Altitude -> ISA atmosphere -> Mach number & dynamic pressure -> Lift and drag forces (SI).",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [
+    {"name": "altitude_m", "port_type": "float", "required": true, "has_default": true, "default_value": 10000.0, "unit_hint": "m"},
+    {"name": "velocity_m_s", "port_type": "float", "required": true, "has_default": true, "default_value": 250.0, "unit_hint": "m/s"}
+  ],
+  "nodes": [
+    {
+      "node_id": "atmosphere",
+      "operation_id": "aero.standard_atmosphere",
+      "operation_version": "1.0.0",
+      "display_name": "ISA Atmosphere",
+      "config": {"altitude_type": "geometric"},
+      "input_bindings": {"altitude_m": {"kind": "workflow_input", "input_name": "altitude_m"}},
+      "metadata": {}
+    },
+    {
+      "node_id": "mach",
+      "operation_id": "aero.mach_number",
+      "operation_version": "1.0.0",
+      "display_name": "Mach Number",
+      "config": {},
+      "input_bindings": {"velocity": {"kind": "workflow_input", "input_name": "velocity_m_s"}},
+      "metadata": {}
+    },
+    {
+      "node_id": "q_dyn",
+      "operation_id": "aero.dynamic_pressure",
+      "operation_version": "1.0.0",
+      "display_name": "Dynamic Pressure",
+      "config": {},
+      "input_bindings": {"velocity": {"kind": "workflow_input", "input_name": "velocity_m_s"}},
+      "metadata": {}
+    },
+    {
+      "node_id": "lift",
+      "operation_id": "aero.lift_force",
+      "operation_version": "1.0.0",
+      "display_name": "Lift Force",
+      "config": {},
+      "input_bindings": {
+        "reference_area": {"kind": "literal", "value": 30.0},
+        "lift_coefficient": {"kind": "literal", "value": 0.45}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "drag",
+      "operation_id": "aero.drag_force",
+      "operation_version": "1.0.0",
+      "display_name": "Drag Force",
+      "config": {},
+      "input_bindings": {
+        "reference_area": {"kind": "literal", "value": 30.0},
+        "drag_coefficient": {"kind": "literal", "value": 0.028}
+      },
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {"source_node": "atmosphere", "source_port": "speed_of_sound_m_s", "target_node": "mach", "target_port": "speed_of_sound"},
+    {"source_node": "atmosphere", "source_port": "density_kg_m3", "target_node": "q_dyn", "target_port": "density"},
+    {"source_node": "q_dyn", "source_port": "dynamic_pressure", "target_node": "lift", "target_port": "dynamic_pressure"},
+    {"source_node": "q_dyn", "source_port": "dynamic_pressure", "target_node": "drag", "target_port": "dynamic_pressure"}
+  ],
+  "outputs": [
+    {"name": "temperature_k", "source_node": "atmosphere", "source_port": "temperature_k"},
+    {"name": "density_kg_m3", "source_node": "atmosphere", "source_port": "density_kg_m3"},
+    {"name": "mach", "source_node": "mach", "source_port": "mach"},
+    {"name": "dynamic_pressure_pa", "source_node": "q_dyn", "source_port": "dynamic_pressure"},
+    {"name": "lift_force_n", "source_node": "lift", "source_port": "lift_force"},
+    {"name": "drag_force_n", "source_node": "drag", "source_port": "drag_force"}
+  ],
+  "tags": ["template", "aerospace"],
+  "metadata": {}
+}

@@ -1,0 +1,18 @@
+{
+  "ewe_version": "0.3.0",
+  "environment": {
+    "python": "3.14.3",
+    "system": "Windows",
+    "machine": "AMD64"
+  },
+  "timings_seconds": {
+    "4_branch_sequential": 0.150741,
+    "4_branch_thread_4": 0.010478,
+    "4_branch_process_2": 2.202207,
+    "cache_cold": 0.001521,
+    "cache_warm": 0.001147,
+    "velocity_sweep_5_cases_thread_4": 0.102586
+  },
+  "peak_observed_workers_thread": 4,
+  "cache_warm_hits": 4
+}

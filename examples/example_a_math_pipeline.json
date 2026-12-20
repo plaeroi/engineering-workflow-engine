@@ -1,0 +1,72 @@
+{
+  "workflow_id": "example_a_math_pipeline",
+  "name": "Example A - Mathematical Pipeline",
+  "description": "Input array -> Mean -> Linear Scale -> Output.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [],
+  "nodes": [
+    {
+      "node_id": "source_array",
+      "operation_id": "core.constant_array",
+      "operation_version": "1.0.0",
+      "display_name": "Sample Measurements",
+      "config": {
+        "values": [10.0, 20.0, 30.0, 40.0]
+      },
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "compute_mean",
+      "operation_id": "math.mean",
+      "operation_version": "1.0.0",
+      "display_name": "Arithmetic Mean",
+      "config": {},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "scale_result",
+      "operation_id": "math.linear_transform",
+      "operation_version": "1.0.0",
+      "display_name": "Scale by 2.5 + 5.0",
+      "config": {
+        "scale": 2.5,
+        "offset": 5.0
+      },
+      "input_bindings": {},
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {
+      "source_node": "source_array",
+      "source_port": "values",
+      "target_node": "compute_mean",
+      "target_port": "values"
+    },
+    {
+      "source_node": "compute_mean",
+      "source_port": "mean",
+      "target_node": "scale_result",
+      "target_port": "x"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "mean_value",
+      "source_node": "compute_mean",
+      "source_port": "mean",
+      "description": "Arithmetic mean of input array"
+    },
+    {
+      "name": "scaled_value",
+      "source_node": "scale_result",
+      "source_port": "y",
+      "description": "Scaled mean value"
+    }
+  ],
+  "tags": ["example", "mathematics"],
+  "metadata": {}
+}

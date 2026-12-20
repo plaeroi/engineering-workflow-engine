@@ -1,0 +1,74 @@
+{
+  "experiment_id": "exp_a_aircraft_velocity_sweep",
+  "name": "Template A - Aircraft Velocity Sweep",
+  "workflow": {
+    "workflow_id": "aircraft_velocity_point",
+    "name": "Aircraft Velocity Point",
+    "schema_version": "1.0.0",
+    "revision": 1,
+    "inputs": [
+      {"name": "velocity", "port_type": "float", "required": true, "unit_hint": "m/s"}
+    ],
+    "nodes": [
+      {
+        "node_id": "q_dyn",
+        "operation_id": "aero.dynamic_pressure",
+        "operation_version": "1.0.0",
+        "display_name": "Dynamic Pressure",
+        "config": {},
+        "input_bindings": {
+          "density": {"kind": "literal", "value": 1.225},
+          "velocity": {"kind": "workflow_input", "input_name": "velocity"}
+        }
+      },
+      {
+        "node_id": "lift",
+        "operation_id": "aero.lift_force",
+        "operation_version": "1.0.0",
+        "display_name": "Lift Force",
+        "config": {},
+        "input_bindings": {
+          "reference_area": {"kind": "literal", "value": 20.0},
+          "lift_coefficient": {"kind": "literal", "value": 0.5}
+        }
+      },
+      {
+        "node_id": "drag",
+        "operation_id": "aero.drag_force",
+        "operation_version": "1.0.0",
+        "display_name": "Drag Force",
+        "config": {},
+        "input_bindings": {
+          "reference_area": {"kind": "literal", "value": 20.0},
+          "drag_coefficient": {"kind": "literal", "value": 0.03}
+        }
+      },
+      {
+        "node_id": "power",
+        "operation_id": "aero.power_required",
+        "operation_version": "1.0.0",
+        "display_name": "Power Required",
+        "config": {},
+        "input_bindings": {
+          "velocity": {"kind": "workflow_input", "input_name": "velocity"}
+        }
+      }
+    ],
+    "edges": [
+      {"source_node": "q_dyn", "source_port": "dynamic_pressure", "target_node": "lift", "target_port": "dynamic_pressure"},
+      {"source_node": "q_dyn", "source_port": "dynamic_pressure", "target_node": "drag", "target_port": "dynamic_pressure"},
+      {"source_node": "drag", "source_port": "drag_force", "target_node": "power", "target_port": "drag_force"}
+    ],
+    "outputs": [
+      {"name": "dynamic_pressure_pa", "source_node": "q_dyn", "source_port": "dynamic_pressure"},
+      {"name": "lift_force_n", "source_node": "lift", "source_port": "lift_force"},
+      {"name": "drag_force_n", "source_node": "drag", "source_port": "drag_force"},
+      {"name": "power_required_w", "source_node": "power", "source_port": "power_required"}
+    ]
+  },
+  "parameters": [
+    {"kind": "values", "name": "velocity", "values": [50.0, 75.0, 100.0, 125.0, 150.0], "unit": "m/s"}
+  ],
+  "combination_mode": "cartesian",
+  "max_cases": 16
+}

@@ -1,0 +1,101 @@
+{
+  "workflow_id": "example_b_aerospace_forces",
+  "name": "Example B - Aerospace Forces Computation",
+  "description": "Density and velocity -> Dynamic pressure -> Lift and drag computations (SI).",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [
+    {
+      "name": "density",
+      "port_type": "float",
+      "required": true,
+      "has_default": true,
+      "default_value": 1.225,
+      "unit_hint": "kg/m^3",
+      "description": "Freestream air density (SI)"
+    },
+    {
+      "name": "velocity",
+      "port_type": "float",
+      "required": true,
+      "has_default": true,
+      "default_value": 100.0,
+      "unit_hint": "m/s",
+      "description": "Freestream velocity (SI)"
+    }
+  ],
+  "nodes": [
+    {
+      "node_id": "dynamic_pressure",
+      "operation_id": "aero.dynamic_pressure",
+      "operation_version": "1.0.0",
+      "display_name": "Dynamic Pressure",
+      "config": {},
+      "input_bindings": {
+        "density": {"kind": "workflow_input", "input_name": "density"},
+        "velocity": {"kind": "workflow_input", "input_name": "velocity"}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "lift_force",
+      "operation_id": "aero.lift_force",
+      "operation_version": "1.0.0",
+      "display_name": "Lift Force",
+      "config": {},
+      "input_bindings": {
+        "reference_area": {"kind": "literal", "value": 20.0},
+        "lift_coefficient": {"kind": "literal", "value": 0.5}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "drag_force",
+      "operation_id": "aero.drag_force",
+      "operation_version": "1.0.0",
+      "display_name": "Drag Force",
+      "config": {},
+      "input_bindings": {
+        "reference_area": {"kind": "literal", "value": 20.0},
+        "drag_coefficient": {"kind": "literal", "value": 0.03}
+      },
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {
+      "source_node": "dynamic_pressure",
+      "source_port": "dynamic_pressure",
+      "target_node": "lift_force",
+      "target_port": "dynamic_pressure"
+    },
+    {
+      "source_node": "dynamic_pressure",
+      "source_port": "dynamic_pressure",
+      "target_node": "drag_force",
+      "target_port": "dynamic_pressure"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dynamic_pressure_pa",
+      "source_node": "dynamic_pressure",
+      "source_port": "dynamic_pressure",
+      "description": "Dynamic pressure [Pa]"
+    },
+    {
+      "name": "lift_force_n",
+      "source_node": "lift_force",
+      "source_port": "lift_force",
+      "description": "Lift force [N]"
+    },
+    {
+      "name": "drag_force_n",
+      "source_node": "drag_force",
+      "source_port": "drag_force",
+      "description": "Drag force [N]"
+    }
+  ],
+  "tags": ["example", "aerospace", "si"],
+  "metadata": {}
+}

@@ -1,0 +1,86 @@
+{
+  "workflow_id": "template_c_experimental_data",
+  "name": "Template C - Experimental Data Analysis",
+  "description": "Measured series -> Statistical summary -> Linear regression -> Residuals -> Visualization descriptor.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [],
+  "nodes": [
+    {
+      "node_id": "x_samples",
+      "operation_id": "core.constant_array",
+      "operation_version": "1.0.0",
+      "display_name": "X Coordinates",
+      "config": {"values": [1.0, 2.0, 3.0, 4.0, 5.0]},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "y_measured",
+      "operation_id": "core.constant_array",
+      "operation_version": "1.0.0",
+      "display_name": "Measured Y",
+      "config": {"values": [2.1, 3.9, 6.2, 7.8, 10.1]},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "summary",
+      "operation_id": "stats.summary",
+      "operation_version": "1.0.0",
+      "display_name": "Statistical Summary",
+      "config": {},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "regression",
+      "operation_id": "stats.linear_regression",
+      "operation_version": "1.0.0",
+      "display_name": "Linear Regression",
+      "config": {},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "residuals",
+      "operation_id": "num.residual_eval",
+      "operation_version": "1.0.0",
+      "display_name": "Residual Evaluation",
+      "config": {},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "viz_residuals",
+      "operation_id": "viz.series_descriptor",
+      "operation_version": "1.0.0",
+      "display_name": "Residual Visualization Descriptor",
+      "config": {
+        "series_kind": "residual",
+        "dataset_id": "exp_fit_residuals",
+        "x_label": "x",
+        "y_label": "residual"
+      },
+      "input_bindings": {},
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {"source_node": "y_measured", "source_port": "values", "target_node": "summary", "target_port": "values"},
+    {"source_node": "x_samples", "source_port": "values", "target_node": "regression", "target_port": "x"},
+    {"source_node": "y_measured", "source_port": "values", "target_node": "regression", "target_port": "y"},
+    {"source_node": "regression", "source_port": "predictions", "target_node": "residuals", "target_port": "computed"},
+    {"source_node": "y_measured", "source_port": "values", "target_node": "residuals", "target_port": "reference"},
+    {"source_node": "x_samples", "source_port": "values", "target_node": "viz_residuals", "target_port": "x"},
+    {"source_node": "residuals", "source_port": "residuals", "target_node": "viz_residuals", "target_port": "y"}
+  ],
+  "outputs": [
+    {"name": "summary", "source_node": "summary", "source_port": "summary"},
+    {"name": "r_squared", "source_node": "regression", "source_port": "r_squared"},
+    {"name": "rmse", "source_node": "regression", "source_port": "rmse"},
+    {"name": "residual_descriptor", "source_node": "viz_residuals", "source_port": "descriptor"}
+  ],
+  "tags": ["template", "statistics"],
+  "metadata": {}
+}

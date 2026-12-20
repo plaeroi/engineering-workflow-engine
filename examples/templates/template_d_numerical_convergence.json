@@ -1,0 +1,46 @@
+{
+  "workflow_id": "template_d_numerical_convergence",
+  "name": "Template D - Numerical Convergence",
+  "description": "Grid-refined sequence -> Scalar error & observed convergence order + Richardson extrapolation.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [],
+  "nodes": [
+    {
+      "node_id": "convergence",
+      "operation_id": "verify.convergence_order",
+      "operation_version": "1.0.0",
+      "display_name": "Observed Convergence Order",
+      "config": {},
+      "input_bindings": {
+        "f_fine": {"kind": "literal", "value": 1.01},
+        "f_medium": {"kind": "literal", "value": 1.04},
+        "f_coarse": {"kind": "literal", "value": 1.16},
+        "refinement_ratio": {"kind": "literal", "value": 2.0}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "extrap_error",
+      "operation_id": "verify.scalar_error",
+      "operation_version": "1.0.0",
+      "display_name": "Fine Grid Error vs Exact",
+      "config": {},
+      "input_bindings": {
+        "computed": {"kind": "literal", "value": 1.01}
+      },
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {"source_node": "convergence", "source_port": "richardson_extrapolated", "target_node": "extrap_error", "target_port": "reference"}
+  ],
+  "outputs": [
+    {"name": "observed_order", "source_node": "convergence", "source_port": "observed_order"},
+    {"name": "richardson_extrapolated", "source_node": "convergence", "source_port": "richardson_extrapolated"},
+    {"name": "gci_fine", "source_node": "convergence", "source_port": "gci_fine"},
+    {"name": "fine_abs_error", "source_node": "extrap_error", "source_port": "absolute_error"}
+  ],
+  "tags": ["template", "verification"],
+  "metadata": {}
+}

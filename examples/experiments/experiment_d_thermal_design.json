@@ -1,0 +1,39 @@
+{
+  "experiment_id": "exp_d_thermal_design",
+  "name": "Template D - Thermal Design Experiment",
+  "workflow": {
+    "workflow_id": "thermal_conduction_point",
+    "name": "Thermal Conduction Point",
+    "schema_version": "1.0.0",
+    "revision": 1,
+    "inputs": [
+      {"name": "thermal_conductivity", "port_type": "float", "required": true, "unit_hint": "W/(m*K)"},
+      {"name": "thickness", "port_type": "float", "required": true, "unit_hint": "m"}
+    ],
+    "nodes": [
+      {
+        "node_id": "cond",
+        "operation_id": "thermo.fourier_conduction",
+        "operation_version": "1.0.0",
+        "display_name": "Fourier Conduction",
+        "config": {},
+        "input_bindings": {
+          "thermal_conductivity": {"kind": "workflow_input", "input_name": "thermal_conductivity"},
+          "area": {"kind": "literal", "value": 2.0},
+          "thickness": {"kind": "workflow_input", "input_name": "thickness"},
+          "delta_t_k": {"kind": "literal", "value": 20.0}
+        }
+      }
+    ],
+    "edges": [],
+    "outputs": [
+      {"name": "heat_rate_w", "source_node": "cond", "source_port": "heat_rate_w"}
+    ]
+  },
+  "parameters": [
+    {"kind": "values", "name": "thermal_conductivity", "values": [10.0, 50.0], "unit": "W/(m*K)"},
+    {"kind": "values", "name": "thickness", "values": [0.1, 0.2, 0.5, 1.0], "unit": "m"}
+  ],
+  "combination_mode": "cartesian",
+  "max_cases": 16
+}

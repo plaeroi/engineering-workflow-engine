@@ -1,0 +1,51 @@
+{
+  "workflow_id": "example_c_failure_propagation",
+  "name": "Example C - Failure Propagation",
+  "description": "Invalid division by zero -> Dependent operation skipped -> Structured workflow failure.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [],
+  "nodes": [
+    {
+      "node_id": "divide_by_zero",
+      "operation_id": "math.divide",
+      "operation_version": "1.0.0",
+      "display_name": "Invalid Division",
+      "config": {},
+      "input_bindings": {
+        "numerator": {"kind": "literal", "value": 100.0},
+        "denominator": {"kind": "literal", "value": 0.0}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "downstream_scale",
+      "operation_id": "math.linear_transform",
+      "operation_version": "1.0.0",
+      "display_name": "Dependent Scale",
+      "config": {
+        "scale": 2.0,
+        "offset": 1.0
+      },
+      "input_bindings": {},
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {
+      "source_node": "divide_by_zero",
+      "source_port": "result",
+      "target_node": "downstream_scale",
+      "target_port": "x"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "final_value",
+      "source_node": "downstream_scale",
+      "source_port": "y"
+    }
+  ],
+  "tags": ["example", "failure-propagation"],
+  "metadata": {}
+}

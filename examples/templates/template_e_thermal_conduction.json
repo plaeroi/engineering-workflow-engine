@@ -1,0 +1,44 @@
+{
+  "workflow_id": "template_e_thermal_conduction",
+  "name": "Template E - Thermal Conduction Analysis",
+  "description": "Material conductivity, geometry, and delta-T -> Thermal resistance & Fourier heat rate.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [],
+  "nodes": [
+    {
+      "node_id": "resistance",
+      "operation_id": "thermo.thermal_resistance",
+      "operation_version": "1.0.0",
+      "display_name": "Conductive Thermal Resistance",
+      "config": {"mode": "conduction"},
+      "input_bindings": {
+        "area": {"kind": "literal", "value": 2.0},
+        "k_or_h": {"kind": "literal", "value": 10.0},
+        "length_or_one": {"kind": "literal", "value": 0.5}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "conduction",
+      "operation_id": "thermo.fourier_conduction",
+      "operation_version": "1.0.0",
+      "display_name": "Fourier Heat Rate",
+      "config": {},
+      "input_bindings": {
+        "thermal_conductivity": {"kind": "literal", "value": 10.0},
+        "area": {"kind": "literal", "value": 2.0},
+        "thickness": {"kind": "literal", "value": 0.5},
+        "delta_t_k": {"kind": "literal", "value": 20.0}
+      },
+      "metadata": {}
+    }
+  ],
+  "edges": [],
+  "outputs": [
+    {"name": "thermal_resistance_k_w", "source_node": "resistance", "source_port": "thermal_resistance_k_w"},
+    {"name": "heat_rate_w", "source_node": "conduction", "source_port": "heat_rate_w"}
+  ],
+  "tags": ["template", "thermodynamics"],
+  "metadata": {}
+}

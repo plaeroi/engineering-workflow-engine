@@ -1,0 +1,424 @@
+{
+  "$defs": {
+    "LiteralInputBinding": {
+      "additionalProperties": false,
+      "description": "Static literal value bound directly to a node input port.",
+      "properties": {
+        "kind": {
+          "const": "literal",
+          "default": "literal",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "LiteralInputBinding",
+      "type": "object"
+    },
+    "NodePosition": {
+      "additionalProperties": false,
+      "description": "Visual canvas coordinates for a node (non-semantic).",
+      "properties": {
+        "x": {
+          "default": 0.0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "default": 0.0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "title": "NodePosition",
+      "type": "object"
+    },
+    "PortType": {
+      "description": "Supported port data contract types in Phase 1.",
+      "enum": [
+        "boolean",
+        "integer",
+        "float",
+        "string",
+        "json_object",
+        "bounded_array",
+        "quantity",
+        "dataset",
+        "artifact_ref"
+      ],
+      "title": "PortType",
+      "type": "string"
+    },
+    "WorkflowEdge": {
+      "additionalProperties": false,
+      "description": "Directed dataflow connection from a source output port to a target input port.",
+      "properties": {
+        "source_node": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Source Node",
+          "type": "string"
+        },
+        "source_port": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Source Port",
+          "type": "string"
+        },
+        "target_node": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Target Node",
+          "type": "string"
+        },
+        "target_port": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Target Port",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_node",
+        "source_port",
+        "target_node",
+        "target_port"
+      ],
+      "title": "WorkflowEdge",
+      "type": "object"
+    },
+    "WorkflowInputBinding": {
+      "additionalProperties": false,
+      "description": "Binding from a declared workflow-level input to a node input port.",
+      "properties": {
+        "kind": {
+          "const": "workflow_input",
+          "default": "workflow_input",
+          "title": "Kind",
+          "type": "string"
+        },
+        "input_name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Input Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input_name"
+      ],
+      "title": "WorkflowInputBinding",
+      "type": "object"
+    },
+    "WorkflowInputDecl": {
+      "additionalProperties": false,
+      "description": "Declared workflow-level input parameter.",
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "port_type": {
+          "$ref": "#/$defs/PortType"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "allow_null": {
+          "default": false,
+          "title": "Allow Null",
+          "type": "boolean"
+        },
+        "has_default": {
+          "default": false,
+          "title": "Has Default",
+          "type": "boolean"
+        },
+        "default_value": {
+          "default": null,
+          "title": "Default Value"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "unit_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Hint"
+        },
+        "quantity_kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity Kind"
+        }
+      },
+      "required": [
+        "name",
+        "port_type"
+      ],
+      "title": "WorkflowInputDecl",
+      "type": "object"
+    },
+    "WorkflowNode": {
+      "additionalProperties": false,
+      "description": "A single operation instance within a workflow DAG.",
+      "properties": {
+        "node_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "operation_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "operation_version": {
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+          "title": "Operation Version",
+          "type": "string"
+        },
+        "display_name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        },
+        "input_bindings": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "literal": "#/$defs/LiteralInputBinding",
+                "workflow_input": "#/$defs/WorkflowInputBinding"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/LiteralInputBinding"
+              },
+              {
+                "$ref": "#/$defs/WorkflowInputBinding"
+              }
+            ]
+          },
+          "title": "Input Bindings",
+          "type": "object"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "node_id",
+        "operation_id",
+        "operation_version",
+        "display_name"
+      ],
+      "title": "WorkflowNode",
+      "type": "object"
+    },
+    "WorkflowOutputDecl": {
+      "additionalProperties": false,
+      "description": "Declared workflow-level output mapping from a node output port.",
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "source_node": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Source Node",
+          "type": "string"
+        },
+        "source_port": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+          "title": "Source Port",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "source_node",
+        "source_port"
+      ],
+      "title": "WorkflowOutputDecl",
+      "type": "object"
+    },
+    "WorkflowVisualMetadata": {
+      "additionalProperties": false,
+      "description": "Visual presentation metadata kept separate from execution semantics.",
+      "properties": {
+        "node_positions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/NodePosition"
+          },
+          "title": "Node Positions",
+          "type": "object"
+        },
+        "viewport": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Viewport",
+          "type": "object"
+        },
+        "annotations": {
+          "additionalProperties": true,
+          "title": "Annotations",
+          "type": "object"
+        }
+      },
+      "title": "WorkflowVisualMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Authoritative, immutable representation of an EWE workflow.",
+  "properties": {
+    "workflow_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.\\-]*$",
+      "title": "Workflow Id",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "revision": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "nodes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "inputs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowInputDecl"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "outputs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowOutputDecl"
+      },
+      "title": "Outputs",
+      "type": "array"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "tags": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "visual": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WorkflowVisualMetadata"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "workflow_id",
+    "name"
+  ],
+  "title": "WorkflowDefinition",
+  "type": "object"
+}

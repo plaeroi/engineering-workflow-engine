@@ -1,0 +1,58 @@
+{
+  "workflow_id": "template_f_fluid_pipe_flow",
+  "name": "Template F - Laminar Fluid Pipe Flow",
+  "description": "Fluid properties & pipe geometry -> Reynolds number -> Laminar friction factor -> Darcy-Weisbach loss.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [],
+  "nodes": [
+    {
+      "node_id": "reynolds",
+      "operation_id": "fluid.reynolds_number",
+      "operation_version": "1.0.0",
+      "display_name": "Pipe Reynolds Number",
+      "config": {},
+      "input_bindings": {
+        "density": {"kind": "literal", "value": 1000.0},
+        "velocity": {"kind": "literal", "value": 0.05},
+        "characteristic_length": {"kind": "literal", "value": 0.02},
+        "dynamic_viscosity": {"kind": "literal", "value": 0.001}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "friction",
+      "operation_id": "fluid.laminar_friction_factor",
+      "operation_version": "1.0.0",
+      "display_name": "Laminar Friction Factor",
+      "config": {},
+      "input_bindings": {},
+      "metadata": {}
+    },
+    {
+      "node_id": "pressure_loss",
+      "operation_id": "fluid.darcy_weisbach_loss",
+      "operation_version": "1.0.0",
+      "display_name": "Darcy-Weisbach Pressure Loss",
+      "config": {},
+      "input_bindings": {
+        "length": {"kind": "literal", "value": 10.0},
+        "diameter": {"kind": "literal", "value": 0.02},
+        "density": {"kind": "literal", "value": 1000.0},
+        "velocity": {"kind": "literal", "value": 0.05}
+      },
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {"source_node": "reynolds", "source_port": "reynolds_number", "target_node": "friction", "target_port": "reynolds_number"},
+    {"source_node": "friction", "source_port": "darcy_friction_factor", "target_node": "pressure_loss", "target_port": "darcy_friction_factor"}
+  ],
+  "outputs": [
+    {"name": "reynolds_number", "source_node": "reynolds", "source_port": "reynolds_number"},
+    {"name": "darcy_friction_factor", "source_node": "friction", "source_port": "darcy_friction_factor"},
+    {"name": "pressure_loss_pa", "source_node": "pressure_loss", "source_port": "pressure_loss_pa"}
+  ],
+  "tags": ["template", "fluid_mechanics"],
+  "metadata": {}
+}

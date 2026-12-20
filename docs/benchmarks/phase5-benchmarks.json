@@ -1,0 +1,6 @@
+{
+  "core_import_ms": 995.34,
+  "studio_app_init_ms": 159.27,
+  "operations_catalog_ms": 209.72,
+  "workflow_validate_ms": 10.26
+}

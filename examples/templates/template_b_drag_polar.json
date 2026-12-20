@@ -1,0 +1,46 @@
+{
+  "workflow_id": "template_b_drag_polar",
+  "name": "Template B - Drag Polar Analysis",
+  "description": "Lift coefficient and polar parameters -> Induced & total drag -> Lift-to-drag ratio.",
+  "schema_version": "1.0.0",
+  "revision": 1,
+  "inputs": [
+    {"name": "lift_coefficient", "port_type": "float", "required": true, "has_default": true, "default_value": 0.6}
+  ],
+  "nodes": [
+    {
+      "node_id": "polar",
+      "operation_id": "aero.parabolic_drag_polar",
+      "operation_version": "1.0.0",
+      "display_name": "Parabolic Drag Polar",
+      "config": {},
+      "input_bindings": {
+        "cd0": {"kind": "literal", "value": 0.02},
+        "k": {"kind": "literal", "value": 0.045},
+        "lift_coefficient": {"kind": "workflow_input", "input_name": "lift_coefficient"}
+      },
+      "metadata": {}
+    },
+    {
+      "node_id": "ld_ratio",
+      "operation_id": "aero.lift_to_drag_ratio",
+      "operation_version": "1.0.0",
+      "display_name": "Lift-to-Drag Ratio",
+      "config": {},
+      "input_bindings": {
+        "lift": {"kind": "workflow_input", "input_name": "lift_coefficient"}
+      },
+      "metadata": {}
+    }
+  ],
+  "edges": [
+    {"source_node": "polar", "source_port": "drag_coefficient", "target_node": "ld_ratio", "target_port": "drag"}
+  ],
+  "outputs": [
+    {"name": "induced_drag_coefficient", "source_node": "polar", "source_port": "induced_drag_coefficient"},
+    {"name": "drag_coefficient", "source_node": "polar", "source_port": "drag_coefficient"},
+    {"name": "lift_to_drag", "source_node": "ld_ratio", "source_port": "lift_to_drag"}
+  ],
+  "tags": ["template", "aerospace"],
+  "metadata": {}
+}
